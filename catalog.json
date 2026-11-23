@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "lastUpdated": 1795429090940,
+  "lastUpdated": 1795429286352,
   "filters": {
     "profs": [
       "1st Prof",
@@ -41,6 +41,46 @@
     ]
   },
   "books": [
+    {
+      "id": "jambhulkar_4th_ed_biochemistry_notes",
+      "title": "Jambhulkar 4th Ed Biochemistry Notes",
+      "author": "Dr. Rajesh Jambhulkar",
+      "edition": "4th",
+      "prof": "1st Prof",
+      "year": "1st Year",
+      "subject": "Biochemistry",
+      "type": "Handwritten Notes",
+      "tags": [
+        "1st prof",
+        "1st year",
+        "4th",
+        "biochemistry",
+        "dr. rajesh jambhulkar",
+        "handwritten notes",
+        "jambhulkar",
+        "jambu",
+        "notes",
+        "rajesh"
+      ],
+      "totalPages": 510,
+      "sizeMb": 61.2,
+      "coverUrl": "https://cdn.jsdelivr.net/gh/doubtsolved/mulberry-catalog@main/assets/covers/jambhulkar_4th_ed_biochemistry_notes.webp",
+      "download": {
+        "mirrors": [
+          {
+            "provider": "mulberry-vault",
+            "repo": "sahabul1064/mulberry-archives",
+            "url": "https://mulberry-vault.sahabulmondal2023.workers.dev/prof1/notes/jambhulkar_4th_ed_biochemistry_notes.bin",
+            "isEncrypted": true,
+            "format": "aes-256-gcm"
+          }
+        ],
+        "telegram": {
+          "deepLink": "https://t.me/MulberryIngestionBot?start=jambhulkar_4th_ed_biochemistry_notes"
+        }
+      },
+      "uploader": "Sahabul Mondal"
+    },
     {
       "id": "cortex_complete_anatomy_question_bank",
       "title": "Cortex Complete Anatomy Question Bank",
