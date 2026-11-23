@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "lastUpdated": 1794750901052,
+  "lastUpdated": 1795429090940,
   "filters": {
     "profs": [
       "1st Prof",
@@ -41,6 +41,48 @@
     ]
   },
   "books": [
+    {
+      "id": "cortex_complete_anatomy_question_bank",
+      "title": "Cortex Complete Anatomy Question Bank",
+      "author": "CORTEX",
+      "edition": "Standard Edition",
+      "prof": "1st Prof",
+      "year": "1st Year",
+      "subject": "Anatomy",
+      "type": "Question Bank (PYQ)",
+      "tags": [
+        "1st prof",
+        "1st year",
+        "anatomy",
+        "bank",
+        "complete",
+        "cortex",
+        "previous year",
+        "pyq",
+        "qb",
+        "question",
+        "question bank (pyq)",
+        "wbuhs"
+      ],
+      "totalPages": 65,
+      "sizeMb": 45.2,
+      "coverUrl": "https://cdn.jsdelivr.net/gh/doubtsolved/mulberry-catalog@main/assets/covers/cortex_complete_anatomy_question_bank.webp",
+      "download": {
+        "mirrors": [
+          {
+            "provider": "mulberry-vault",
+            "repo": "sahabul1064/mulberry-archives",
+            "url": "https://mulberry-vault.sahabulmondal2023.workers.dev/prof1/pyqs/cortex_complete_anatomy_question_bank.bin",
+            "isEncrypted": true,
+            "format": "aes-256-gcm"
+          }
+        ],
+        "telegram": {
+          "deepLink": "https://t.me/MulberryIngestionBot?start=cortex_complete_anatomy_question_bank"
+        }
+      },
+      "uploader": "Sahabul Mondal"
+    },
     {
       "id": "wbuhs_1st_prof_pyq_2010_2026",
       "title": "Wbuhs 1St Prof Pyq (2010 2026)",
