@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "lastUpdated": 1795429286352,
+  "lastUpdated": 1795430669483,
   "filters": {
     "profs": [
       "1st Prof",
@@ -2155,7 +2155,7 @@
       "prof": "1st Prof",
       "year": "1st Year",
       "subject": "Anatomy",
-      "type": "Standard Textbook",
+      "type": "Question Bank (PYQ)",
       "tags": [
         "1st prof",
         "1st year",
@@ -2170,9 +2170,10 @@
         "kazi",
         "oriented",
         "pelvis",
+        "pyq",
+        "question bank (pyq)",
         "questions",
-        "shoukat",
-        "standard textbook"
+        "shoukat"
       ],
       "totalPages": 322,
       "sizeMb": 39.6,
@@ -2182,7 +2183,7 @@
           {
             "provider": "mulberry-vault",
             "repo": "sahabul1064/mulberry-archives",
-            "url": "https://mulberry-vault.sahabulmondal2023.workers.dev/prof1/textbooks/exam_oriented_anatomy_questions_and_answers_general_embryology_genetics_abdomen_and_pelvis.bin",
+            "url": "https://mulberry-vault.sahabulmondal2023.workers.dev/prof1/pyqs/exam_oriented_anatomy_questions_and_answers_general_embryology_genetics_abdomen_and_pelvis.bin",
             "isEncrypted": true,
             "format": "aes-256-gcm"
           },
