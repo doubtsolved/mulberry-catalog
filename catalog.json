@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "lastUpdated": 1795430669483,
+  "lastUpdated": 1795430691167,
   "filters": {
     "profs": [
       "1st Prof",
@@ -2207,7 +2207,7 @@
       "prof": "1st Prof",
       "year": "1st Year",
       "subject": "Anatomy",
-      "type": "Standard Textbook",
+      "type": "Question Bank (PYQ)",
       "tags": [
         "1st prof",
         "1st year",
@@ -2220,10 +2220,11 @@
         "limb",
         "lower",
         "oriented",
+        "pyq",
+        "question bank (pyq)",
         "questions",
         "shoukat",
         "sn kazi",
-        "standard textbook",
         "upper"
       ],
       "totalPages": 425,
@@ -2234,7 +2235,7 @@
           {
             "provider": "mulberry-vault",
             "repo": "sahabul1064/mulberry-archives",
-            "url": "https://mulberry-vault.sahabulmondal2023.workers.dev/prof1/textbooks/exam_oriented_anatomy_questions_and_answers_general_anatomy_upper_limb_and_lower_limb.bin",
+            "url": "https://mulberry-vault.sahabulmondal2023.workers.dev/prof1/pyqs/exam_oriented_anatomy_questions_and_answers_general_anatomy_upper_limb_and_lower_limb.bin",
             "isEncrypted": true,
             "format": "aes-256-gcm"
           },
