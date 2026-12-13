@@ -1,24 +1,6 @@
 {
-  "version": 16,
+  "version": 17,
   "updatedAt": 1729850000000,
-  "banners": [
-    {
-      "id": "biochemistry_anatomy_pyqs_pre_prof_papers",
-      "title": ".",
-      "subtitle": "",
-      "badge": "NEW DROP",
-      "imageUrl": "https://cdn.jsdelivr.net/gh/doubtsolved/mulberry-catalog@main/assets/banners/biochemistry_anatomy_pyqs_pre_prof_papers.webp",
-      "bgColor": "#0023d1",
-      "textColor": "#ffffff",
-      "targetProf": "1st Prof",
-      "priority": 1,
-      "active": true,
-      "action": {
-        "type": "NONE",
-        "target": ""
-      },
-      "updatedAt": 1795431485364
-    }
-  ],
-  "lastUpdated": 1795431485365
+  "banners": [],
+  "lastUpdated": 1797157113368
 }
