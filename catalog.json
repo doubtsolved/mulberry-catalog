@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "lastUpdated": 1795430691167,
+  "lastUpdated": 1797157075010,
   "filters": {
     "profs": [
       "1st Prof",
@@ -41,6 +41,46 @@
     ]
   },
   "books": [
+    {
+      "id": "ed_85_marrow_anatomy",
+      "title": "Ed 8.5 Marrow Anatomy",
+      "author": "Marrow",
+      "edition": "8th Edition",
+      "prof": "1st Prof",
+      "year": "1st Year",
+      "subject": "Anatomy",
+      "type": "Handwritten Notes",
+      "tags": [
+        "1st prof",
+        "1st year",
+        "anatomy",
+        "handwritten notes",
+        "marrow"
+      ],
+      "totalPages": 368,
+      "sizeMb": 222.1,
+      "coverUrl": "https://cdn.jsdelivr.net/gh/doubtsolved/mulberry-catalog@main/assets/covers/ed_85_marrow_anatomy.webp",
+      "download": {
+        "mirrors": [
+          {
+            "provider": "mulberry-vault",
+            "repo": "sahabul1064/mulberry-archives",
+            "url": "https://mulberry-vault.sahabulmondal2023.workers.dev/prof1/notes/ed_85_marrow_anatomy.bin",
+            "isEncrypted": true,
+            "format": "aes-256-gcm"
+          },
+          {
+            "provider": "drive",
+            "url": "https://drive.google.com/uc?export=download&id=1Hs9MOYpZpPtBR4egTI0hRHSZePV9eu-I",
+            "isEncrypted": false
+          }
+        ],
+        "telegram": {
+          "deepLink": "https://t.me/MulberryIngestionBot?start=ed_85_marrow_anatomy"
+        }
+      },
+      "uploader": "Sahabul"
+    },
     {
       "id": "jambhulkar_4th_ed_biochemistry_notes",
       "title": "Jambhulkar 4th Ed Biochemistry Notes",
