@@ -1,24 +1,7 @@
 {
-  "version": 19,
+  "version": 20,
   "updatedAt": 1729850000000,
   "banners": [
-    {
-      "id": "ed_85_marrow_anatomy",
-      "title": "Ed 8.5 Marrow Anatomy",
-      "subtitle": "Checkout the Latest Marrow Anatomy Notes",
-      "badge": "NEW DROP",
-      "imageUrl": "",
-      "bgColor": "#114b47",
-      "textColor": "#ffffff",
-      "targetProf": "1st Prof",
-      "priority": 1,
-      "active": true,
-      "action": {
-        "type": "OPEN_BOOK",
-        "target": "ed_85_marrow_anatomy"
-      },
-      "updatedAt": 1797157181126
-    },
     {
       "id": "community_medicine_marrow_notes",
       "title": "Community Medicine Marrow Notes",
@@ -35,7 +18,24 @@
         "target": "Handwritten Notes"
       },
       "updatedAt": 1797230422353
+    },
+    {
+      "id": "ed_85_marrow_anatomy",
+      "title": "Ed 8.5 Marrow Anatomy",
+      "subtitle": "Checkout the Latest Marrow Anatomy Notes",
+      "badge": "NEW DROP",
+      "imageUrl": "",
+      "bgColor": "#114b47",
+      "textColor": "#ffffff",
+      "targetProf": "1st Prof",
+      "priority": 2,
+      "active": true,
+      "action": {
+        "type": "OPEN_BOOK",
+        "target": "ed_85_marrow_anatomy"
+      },
+      "updatedAt": 1797230430654
     }
   ],
-  "lastUpdated": 1797230422353
+  "lastUpdated": 1797230430654
 }
