@@ -1,5 +1,5 @@
 {
-  "version": 18,
+  "version": 19,
   "updatedAt": 1729850000000,
   "banners": [
     {
@@ -18,7 +18,24 @@
         "target": "ed_85_marrow_anatomy"
       },
       "updatedAt": 1797157181126
+    },
+    {
+      "id": "community_medicine_marrow_notes",
+      "title": "Community Medicine Marrow Notes",
+      "subtitle": "Checkout the Marrow Revision and Full Notes",
+      "badge": "NEW DROP",
+      "imageUrl": "",
+      "bgColor": "#a37800",
+      "textColor": "#ffffff",
+      "targetProf": "1st Prof",
+      "priority": 1,
+      "active": true,
+      "action": {
+        "type": "FILTER_CATEGORY",
+        "target": "Handwritten Notes"
+      },
+      "updatedAt": 1797230422353
     }
   ],
-  "lastUpdated": 1797157181126
+  "lastUpdated": 1797230422353
 }
