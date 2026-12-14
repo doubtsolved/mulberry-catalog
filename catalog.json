@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "lastUpdated": 1797157075010,
+  "lastUpdated": 1797229471083,
   "filters": {
     "profs": [
       "1st Prof",
@@ -41,6 +41,49 @@
     ]
   },
   "books": [
+    {
+      "id": "marrow_85_community_med_part_1",
+      "title": "Marrow 8.5 Community Med Part 1",
+      "author": "marrow",
+      "edition": "8th Edition",
+      "prof": "1st Prof",
+      "year": "1st Year",
+      "subject": "Community Medicine",
+      "type": "Handwritten Notes",
+      "tags": [
+        "1st prof",
+        "1st year",
+        "community",
+        "community medicine",
+        "handwritten notes",
+        "marrow",
+        "med",
+        "part"
+      ],
+      "totalPages": 239,
+      "sizeMb": 189.6,
+      "coverUrl": "https://cdn.jsdelivr.net/gh/doubtsolved/mulberry-catalog@main/assets/covers/marrow_85_community_med_part_1.webp",
+      "download": {
+        "mirrors": [
+          {
+            "provider": "mulberry-vault",
+            "repo": "sahabul1064/mulberry-archives",
+            "url": "https://mulberry-vault.sahabulmondal2023.workers.dev/prof1/notes/marrow_85_community_med_part_1.bin",
+            "isEncrypted": true,
+            "format": "aes-256-gcm"
+          },
+          {
+            "provider": "drive",
+            "url": "https://drive.google.com/uc?export=download&id=1RpzbdaIzruHbO0lFGSb1uuN_vkWd5SD3",
+            "isEncrypted": false
+          }
+        ],
+        "telegram": {
+          "deepLink": "https://t.me/MulberryIngestionBot?start=marrow_85_community_med_part_1"
+        }
+      },
+      "uploader": "Sahabul"
+    },
     {
       "id": "ed_85_marrow_anatomy",
       "title": "Ed 8.5 Marrow Anatomy",
