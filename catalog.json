@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "lastUpdated": 1797229984665,
+  "lastUpdated": 1797230289997,
   "filters": {
     "profs": [
       "1st Prof",
@@ -41,6 +41,44 @@
     ]
   },
   "books": [
+    {
+      "id": "community_medicine_marrow_ed8",
+      "title": "Community Medicine Marrow Ed8",
+      "author": "Marrow",
+      "edition": "8.0",
+      "prof": "1st Prof",
+      "year": "1st Year",
+      "subject": "Community Medicine",
+      "type": "Handwritten Notes",
+      "tags": [
+        "1st prof",
+        "1st year",
+        "community",
+        "community medicine",
+        "ed8",
+        "handwritten notes",
+        "marrow",
+        "medicine"
+      ],
+      "totalPages": 386,
+      "sizeMb": 34.3,
+      "coverUrl": "https://cdn.jsdelivr.net/gh/doubtsolved/mulberry-catalog@main/assets/covers/community_medicine_marrow_ed8.webp",
+      "download": {
+        "mirrors": [
+          {
+            "provider": "mulberry-vault",
+            "repo": "sahabul1064/mulberry-archives",
+            "url": "https://mulberry-vault.sahabulmondal2023.workers.dev/prof1/notes/community_medicine_marrow_ed8.bin",
+            "isEncrypted": true,
+            "format": "aes-256-gcm"
+          }
+        ],
+        "telegram": {
+          "deepLink": "https://t.me/MulberryIngestionBot?start=community_medicine_marrow_ed8"
+        }
+      },
+      "uploader": "Sahabul Mondal"
+    },
     {
       "id": "marrow_community_medicine_revision_edition_8_compress",
       "title": "Marrow Community Medicine Revision Edition 8 Compress",
