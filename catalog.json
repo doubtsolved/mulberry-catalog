@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "lastUpdated": 1797230289997,
+  "lastUpdated": 1798007251758,
   "filters": {
     "profs": [
       "1st Prof",
@@ -41,6 +41,51 @@
     ]
   },
   "books": [
+    {
+      "id": "quest_a_comprehensive_guide_to_ug_biochemistry_solved_wbuhs_papers",
+      "title": "QUEST: A Comprehensive Guide to UG Biochemistry Solved WBUHS Papers",
+      "author": "",
+      "edition": "Standard",
+      "prof": "1st Prof",
+      "year": "1st Year",
+      "subject": "Biochemistry",
+      "type": "Question Bank (PYQ)",
+      "tags": [
+        "1st prof",
+        "1st year",
+        "biochem",
+        "biochemistry",
+        "comprehensive",
+        "guide",
+        "papers",
+        "previous year",
+        "pyq",
+        "qb",
+        "quest",
+        "question",
+        "question bank (pyq)",
+        "solved",
+        "wbuhs"
+      ],
+      "totalPages": 533,
+      "sizeMb": 45.8,
+      "coverUrl": "https://cdn.jsdelivr.net/gh/doubtsolved/mulberry-catalog@main/assets/covers/quest_a_comprehensive_guide_to_ug_biochemistry_solved_wbuhs_papers.webp",
+      "download": {
+        "mirrors": [
+          {
+            "provider": "mulberry-vault",
+            "repo": "sahabul1064/mulberry-archives",
+            "url": "https://mulberry-vault.sahabulmondal2023.workers.dev/prof1/pyqs/quest_a_comprehensive_guide_to_ug_biochemistry_solved_wbuhs_papers.bin",
+            "isEncrypted": true,
+            "format": "aes-256-gcm"
+          }
+        ],
+        "telegram": {
+          "deepLink": "https://t.me/MulberryIngestionBot?start=quest_a_comprehensive_guide_to_ug_biochemistry_solved_wbuhs_papers"
+        }
+      },
+      "uploader": "Sahabul Mondal"
+    },
     {
       "id": "community_medicine_marrow_ed8",
       "title": "Community Medicine Marrow Ed8",
