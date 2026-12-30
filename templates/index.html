@@ -47,7 +47,7 @@
         </div>
         <div>
           <h1 class="font-display font-bold text-lg text-white leading-none">Mulberry Operations & CMS</h1>
-          <p class="text-xs text-slate-400 mt-0.5">AES-256-GCM Ingestion • Quarantine Review • 16:6 Carousel • HF Vault</p>
+          <p class="text-xs text-slate-400 mt-0.5">AES-256-GCM Ingestion • Auto 5-Page Previews • Quarantine Review • 16:6 Carousel • HF Vault</p>
         </div>
       </div>
 
@@ -150,7 +150,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h3 class="font-display font-bold text-sm text-white">Staged Books Queue (<span id="stagedCount">0</span>)</h3>
-            <p class="text-xs text-slate-400">Verify heuristics before encrypting with AES-256-GCM and uploading to Hugging Face.</p>
+            <p class="text-xs text-slate-400">Automatically renders cover + 5 preview pages (first 3 &amp; mid 2), encrypts with AES-256-GCM, and uploads to Hugging Face.</p>
           </div>
           <button onclick="startBatchIngestion()" id="btnStartIngest" class="font-display font-semibold text-xs px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition">
             🚀 Start Batch Ingestion
@@ -203,6 +203,9 @@
         <select id="catalogTypeFilter" onchange="renderCatalog()" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200">
           <option value="">All Asset Types</option>
         </select>
+        <button onclick="startPreviewBackfill()" id="btnBackfillPreviews" class="font-display font-medium text-xs px-3.5 py-2 rounded-lg bg-pink-600/20 hover:bg-pink-600/30 border border-pink-500/40 text-pink-200 whitespace-nowrap transition">
+          🖼️ Backfill Missing Previews
+        </button>
         <button onclick="promptAddCategory()" class="font-display font-medium text-xs px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 whitespace-nowrap">
           + New Type
         </button>
@@ -322,6 +325,17 @@
         <div>
           <label class="block text-xs font-medium text-slate-400 mb-1">Tags (comma-separated)</label>
           <input type="text" id="modalBookTags" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white" />
+        </div>
+
+        <!-- 5-Page Preview Strip (Edit Mode) -->
+        <div id="modalPreviewsWrap" class="hidden space-y-2 pt-2 border-t border-slate-800">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-medium text-slate-300">5-Page WebP Previews (First 3 + Mid 2)</label>
+            <button onclick="regenerateModalBookPreviews()" id="btnRegenModalPreviews" class="text-[11px] font-medium px-2.5 py-1 rounded-md bg-pink-600/20 hover:bg-pink-600/30 text-pink-300 border border-pink-500/30 transition">
+              ↻ Generate / Refresh
+            </button>
+          </div>
+          <div id="modalPreviewsStrip" class="flex gap-2 overflow-x-auto pb-1"></div>
         </div>
 
         <div id="modalRelocateWrap" class="flex items-center gap-2 pt-1">
@@ -577,6 +591,7 @@
           <div class="flex items-center justify-between text-[11px] text-slate-400">
             <span class="font-mono truncate">${escapeHtml(item.filename)} (${escapeHtml(item.source_type)})</span>
             <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-pink-500/15 text-pink-300 border border-pink-500/30">Auto 5 Previews</span>
               ${item.already_in_catalog ? '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Already in Catalog (Will Overwrite)</span>' : ''}
               <button onclick="stagedFiles.splice(${idx}, 1); renderStagedQueue();" class="text-red-400 hover:text-red-300 font-bold">✕ Remove</button>
             </div>
@@ -613,7 +628,7 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.message || 'Could not start ingestion');
 
-        showToast(`Started batch ingestion for ${stagedFiles.length} book(s)!`);
+        showToast(`Started batch ingestion (+ 5 previews each) for ${stagedFiles.length} book(s)!`);
         stagedFiles = [];
         renderStagedQueue();
         startLogPolling();
@@ -715,6 +730,14 @@
       const books = catalogData.books || [];
       document.getElementById('tabBadgeCatalog').textContent = books.length;
 
+      const missingPreviews = books.filter(b => !b.previewUrls || b.previewUrls.length === 0).length;
+      const backfillBtn = document.getElementById('btnBackfillPreviews');
+      if (backfillBtn) {
+        backfillBtn.textContent = missingPreviews > 0
+          ? `🖼️ Backfill Previews (${missingPreviews})`
+          : '✓ All Previews Ready';
+      }
+
       const profSelect = document.getElementById('catalogProfFilter');
       const typeSelect = document.getElementById('catalogTypeFilter');
       const curProf = profSelect.value;
@@ -751,12 +774,20 @@
       grid.innerHTML = filtered.map(b => {
         const idx = catalogData.books.indexOf(b);
         const localCover = `/assets/covers/${b.id}.webp`;
+        const previewCount = (b.previewUrls || []).length;
+        const previewBadge = previewCount > 0
+          ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px]">🖼️ ${previewCount}p</span>`
+          : `<button onclick="generateSingleBookPreviews('${escapeHtml(b.id)}', this)" class="px-1.5 py-0.5 rounded bg-pink-500/15 hover:bg-pink-500/25 text-pink-300 border border-pink-500/30 text-[10px] transition">+ 5 Previews</button>`;
+
         return `
           <div class="p-4 rounded-2xl bg-slate-900/75 border border-slate-800 flex gap-3.5">
             <img src="${localCover}" onerror="this.src='${b.coverUrl || FALLBACK_COVER}'" class="w-16 h-24 object-cover rounded-lg border border-slate-700 bg-slate-800 flex-shrink-0" />
             <div class="flex-1 min-w-0 flex flex-col justify-between">
               <div>
-                <span class="text-[11px] font-medium text-pink-400">${escapeHtml(b.prof)} • ${escapeHtml(b.subject)}</span>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[11px] font-medium text-pink-400 truncate">${escapeHtml(b.prof)} • ${escapeHtml(b.subject)}</span>
+                  ${previewBadge}
+                </div>
                 <h4 class="font-display font-semibold text-sm text-white truncate mt-0.5" title="${escapeHtml(b.title)}">${escapeHtml(b.title)}</h4>
                 <p class="text-xs text-slate-400 truncate">${escapeHtml(b.author)} • ${escapeHtml(b.type)}</p>
                 <p class="text-[11px] text-slate-500 mt-1">${b.totalPages || '?'} pages • ${b.sizeMb || 0} MB</p>
@@ -770,6 +801,47 @@
           </div>
         `;
       }).join('');
+    }
+
+    async function generateSingleBookPreviews(bookId, btnEl) {
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = 'Rendering...';
+      }
+      try {
+        const res = await fetch(`/api/books/${encodeURIComponent(bookId)}/generate-previews`, { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Preview generation failed');
+        showToast(`Generated ${data.previewUrls.length} WebP previews for "${bookId}"!`);
+        await loadCatalog();
+      } catch (err) {
+        showToast(err.message, 'error');
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = '+ 5 Previews';
+        }
+      }
+    }
+
+    async function startPreviewBackfill() {
+      const missingCount = (catalogData.books || []).filter(b => !b.previewUrls || b.previewUrls.length === 0).length;
+      if (missingCount === 0) {
+        if (!confirm('All books already have previews. Regenerate previews for ALL books?')) return;
+      } else {
+        if (!confirm(`Generate 5 WebP previews (first 3 + mid 2) for ${missingCount} book(s) missing previews? Progress will appear in the Live Operations Log.`)) return;
+      }
+
+      const force = missingCount === 0;
+      try {
+        const res = await fetch(`/api/previews/backfill?force=${force}`, { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Could not start backfill');
+        showToast('Started 5-page preview backfill job! Switching to Live Operations Log.');
+        switchTab('ingest');
+        startLogPolling();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
     }
 
     async function promptAddCategory() {
@@ -1069,6 +1141,48 @@
     // =========================================================================
     // 5. MODAL ACTIONS (APPROVE SUBMISSION / EDIT BOOK)
     // =========================================================================
+    function renderModalPreviews(book) {
+      const strip = document.getElementById('modalPreviewsStrip');
+      const pages = book.previewPages || [];
+      const urls = book.previewUrls || [];
+      if (urls.length === 0) {
+        strip.innerHTML = '<p class="text-[11px] text-slate-500">No preview pages generated yet. Click "Generate / Refresh" to render 5 WebP pages from Hugging Face.</p>';
+        return;
+      }
+      strip.innerHTML = urls.map((u, i) => {
+        const pageNum = pages[i] || (i + 1);
+        const localSrc = `/assets/previews/${book.id}/p${pageNum}.webp`;
+        return `
+          <a href="${escapeHtml(u)}" target="_blank" class="flex-shrink-0 text-center group">
+            <img src="${localSrc}" onerror="this.src='${escapeHtml(u)}'" class="w-14 h-20 object-cover rounded-lg border border-slate-700 group-hover:border-pink-500 bg-slate-800 transition" />
+            <span class="block text-[10px] text-slate-400 mt-0.5">p.${pageNum}</span>
+          </a>
+        `;
+      }).join('');
+    }
+
+    async function regenerateModalBookPreviews() {
+      const bookId = document.getElementById('modalTargetId').value;
+      if (!bookId) return;
+      const btn = document.getElementById('btnRegenModalPreviews');
+      btn.disabled = true;
+      btn.textContent = 'Rendering...';
+      try {
+        const res = await fetch(`/api/books/${encodeURIComponent(bookId)}/generate-previews`, { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Preview generation failed');
+        await loadCatalog();
+        const updated = (catalogData.books || []).find(b => b.id === bookId);
+        if (updated) renderModalPreviews(updated);
+        showToast(`Generated ${data.previewUrls.length} WebP previews for "${bookId}"!`);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '↻ Generate / Refresh';
+      }
+    }
+
     function openApproveModal(idx) {
       const sub = submissionsList[idx];
       if (!sub) return;
@@ -1076,8 +1190,9 @@
       document.getElementById('modalMode').value = 'approve';
       document.getElementById('modalTargetId').value = sub.slug;
       document.getElementById('modalTitleHeader').textContent = 'Approve Community Submission';
-      document.getElementById('modalConfirmBtn').textContent = 'Approve & Publish';
+      document.getElementById('modalConfirmBtn').textContent = 'Approve & Publish (+5 Previews)';
       document.getElementById('modalRelocateWrap').classList.add('hidden');
+      document.getElementById('modalPreviewsWrap').classList.add('hidden');
 
       document.getElementById('modalCoverImg').src = sub.cover_preview_url || FALLBACK_COVER;
       document.getElementById('modalBookTitle').value = sub.title || '';
@@ -1103,6 +1218,7 @@
       document.getElementById('modalTitleHeader').textContent = `Edit Book: ${b.id}`;
       document.getElementById('modalConfirmBtn').textContent = 'Save Changes';
       document.getElementById('modalRelocateWrap').classList.remove('hidden');
+      document.getElementById('modalPreviewsWrap').classList.remove('hidden');
 
       document.getElementById('modalCoverImg').src = `/assets/covers/${b.id}.webp`;
       document.getElementById('modalBookTitle').value = b.title || '';
@@ -1115,6 +1231,7 @@
       document.getElementById('modalBookPages').value = b.totalPages || 1;
       document.getElementById('modalBookSize').value = b.sizeMb || 1.0;
       document.getElementById('modalBookTags').value = (b.tags || []).join(', ');
+      renderModalPreviews(b);
 
       document.getElementById('actionModal').classList.remove('hidden');
     }

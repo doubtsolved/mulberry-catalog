@@ -4,9 +4,10 @@ import io
 import time
 import json
 import base64
+import shutil
 import subprocess
 from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 from urllib.parse import urlparse, unquote
 
 import requests
@@ -30,8 +31,10 @@ CATALOG_PATH = BASE_DIR / "catalog.json"
 ANNOUNCEMENTS_PATH = BASE_DIR / "announcements.json"
 COVERS_DIR = BASE_DIR / "assets" / "covers"
 BANNERS_DIR = BASE_DIR / "assets" / "banners"
+PREVIEWS_DIR = BASE_DIR / "assets" / "previews"
 COVERS_DIR.mkdir(parents=True, exist_ok=True)
 BANNERS_DIR.mkdir(parents=True, exist_ok=True)
+PREVIEWS_DIR.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(title="Mulberry Operations & CMS Portal")
 app.mount("/assets", StaticFiles(directory=str(BASE_DIR / "assets")), name="assets")
@@ -46,6 +49,10 @@ HF_TOKEN = os.getenv("HF_TOKEN", "").strip()
 HF_REPO_ID = os.getenv("HF_REPO_ID", "sahabul1064/mulberry-archives").strip()
 CATALOG_REPO = os.getenv("CATALOG_REPO", "doubtsolved/mulberry-catalog").strip()
 ENV_CF_WORKER_URL = os.getenv("CF_WORKER_URL", "").strip().rstrip("/")
+
+PREVIEW_DPI = 140
+PREVIEW_MAX_WIDTH = 900
+PREVIEW_WEBP_QUALITY = 78
 
 PROF_TO_YEAR = {
     "1st Prof": "1st Year",
@@ -89,6 +96,11 @@ SUBJECT_TO_PROF = {
     "Psychiatry": "Final Prof",
     "Radiology": "Final Prof",
     "Anaesthesiology": "Final Prof"
+}
+
+TAG_STOPWORDS = {
+    "and", "for", "the", "with", "from", "vol", "volume", "edition", "part",
+    "faculty", "medical", "books", "dr", "prof", "students", "local", "import"
 }
 
 job_logs: List[str] = []
@@ -197,7 +209,7 @@ def build_worker_url(hf_path: str) -> str:
 
 
 def sync_git(commit_message: str) -> bool:
-    """Stages catalog.json, announcements.json, covers, and banners, then commits and pushes to GitHub."""
+    """Stages catalog.json, announcements.json, covers, previews, and banners, then commits and pushes to GitHub."""
     log(f"Git Sync: '{commit_message}'...")
     subprocess.run(["git", "config", "user.name", "Sahabul Mondal"], cwd=BASE_DIR, check=False)
     subprocess.run(["git", "config", "user.email", "sahabul@users.noreply.github.com"], cwd=BASE_DIR, check=False)
@@ -212,7 +224,7 @@ def sync_git(commit_message: str) -> bool:
     remote_target = f"https://x-access-token:{GH_TOKEN}@github.com/{CATALOG_REPO}.git" if GH_TOKEN else "origin"
 
     subprocess.run(["git", "pull", remote_target, "main", "--rebase"], cwd=BASE_DIR, check=False, capture_output=True)
-    subprocess.run(["git", "add", "assets/covers/", "assets/banners/", "catalog.json"], cwd=BASE_DIR, check=False)
+    subprocess.run(["git", "add", "assets/covers/", "assets/previews/", "assets/banners/", "catalog.json"], cwd=BASE_DIR, check=False)
     if ANNOUNCEMENTS_PATH.exists():
         subprocess.run(["git", "add", "announcements.json"], cwd=BASE_DIR, check=False)
 
@@ -243,9 +255,10 @@ def build_tags(title: str, author: str, subject: str, prof: str, book_type: str,
     if "pyq" in book_type.lower():
         tags.add("pyq")
     for word in re.findall(r'\b\w{3,}\b', title.lower()):
-        tags.add(word)
+        if word not in TAG_STOPWORDS:
+            tags.add(word)
     for word in re.findall(r'\b\w{3,}\b', author.lower()):
-        if word not in ["faculty", "medical", "books", "dr", "and", "prof", "students", "local", "import"]:
+        if word not in TAG_STOPWORDS:
             tags.add(word)
     if extra_tags:
         for t in extra_tags.split(","):
@@ -260,6 +273,77 @@ def decode_base64_bytes(b64_string: str) -> bytes:
     if "," in b64_string:
         b64_string = b64_string.split(",", 1)[1]
     return base64.b64decode(b64_string)
+
+
+def pick_preview_indices(total_pages: int) -> List[int]:
+    """Returns sorted, unique 0-based page indices for the first 3 + middle 2 pages (up to 5 pages)."""
+    if total_pages <= 5:
+        return list(range(total_pages))
+    first_three = [0, 1, 2]
+    mid = total_pages // 2
+    mid_two = [mid - 1, mid]
+    return sorted(set(first_three + mid_two))
+
+
+def generate_book_previews(doc: pymupdf.Document, book_id: str) -> Tuple[List[str], List[int]]:
+    """
+    Renders the first 3 and middle 2 pages of a PyMuPDF document as compressed WebP images
+    under `assets/previews/{book_id}/p{page}.webp` and returns `(preview_urls, preview_pages)`.
+    """
+    out_dir = PREVIEWS_DIR / book_id
+    if out_dir.exists():
+        shutil.rmtree(out_dir, ignore_errors=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    total_pages = len(doc)
+    indices = pick_preview_indices(total_pages)
+    preview_urls: List[str] = []
+    preview_pages: List[int] = []
+
+    for idx in indices:
+        page = doc.load_page(idx)
+        pix = page.get_pixmap(dpi=PREVIEW_DPI)
+        if pix.colorspace and pix.colorspace.name == "DeviceCMYK":
+            pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
+        img = Image.open(io.BytesIO(pix.tobytes("png"))).convert("RGB")
+        if img.width > PREVIEW_MAX_WIDTH:
+            new_h = int(img.height * (PREVIEW_MAX_WIDTH / img.width))
+            img = img.resize((PREVIEW_MAX_WIDTH, new_h), Image.Resampling.LANCZOS)
+
+        filename = f"p{idx + 1}.webp"
+        img.save(str(out_dir / filename), format="WEBP", quality=PREVIEW_WEBP_QUALITY, method=6)
+        preview_urls.append(f"https://cdn.jsdelivr.net/gh/{CATALOG_REPO}@main/assets/previews/{book_id}/{filename}")
+        preview_pages.append(idx + 1)
+
+    return preview_urls, preview_pages
+
+
+def decrypt_vault_payload(blob: bytes) -> bytes:
+    """Decrypts an AES-256-GCM payload formatted as [12-byte nonce][ciphertext + tag]."""
+    if not VAULT_KEY:
+        raise ValueError("VAULT_ENCRYPTION_KEY is missing in environment!")
+    key = bytes.fromhex(VAULT_KEY)
+    nonce = blob[:12]
+    ciphertext = blob[12:]
+    return AESGCM(key).decrypt(nonce, ciphertext, None)
+
+
+def generate_previews_from_hf_bin(hf_bin_path: str, book_id: str) -> Tuple[List[str], List[int], int]:
+    """Downloads an encrypted .bin from Hugging Face, decrypts in memory, and renders 5 WebP previews."""
+    headers = {"Authorization": f"Bearer {HF_TOKEN}"} if HF_TOKEN else {}
+    bin_url = f"https://huggingface.co/datasets/{HF_REPO_ID}/resolve/main/{hf_bin_path}"
+    res = requests.get(bin_url, headers=headers, timeout=180)
+    res.raise_for_status()
+    pdf_bytes = decrypt_vault_payload(res.content)
+    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+    try:
+        total_pages = len(doc)
+        if total_pages == 0:
+            raise ValueError("Decrypted PDF has 0 pages")
+        preview_urls, preview_pages = generate_book_previews(doc, book_id)
+        return preview_urls, preview_pages, total_pages
+    finally:
+        doc.close()
 
 
 def save_banner_webp_16_6(banner_id: str, b64_image: str) -> str:
@@ -496,7 +580,7 @@ def resolve_direct_pdf_links(raw_text: str) -> List[Dict[str, str]]:
 
 
 # ==========================================
-# BATCH INGESTION WORKER
+# BATCH INGESTION & PREVIEW BACKFILL WORKERS
 # ==========================================
 def run_batch_ingestion(books_queue: List[Dict[str, Any]]):
     global is_processing
@@ -563,8 +647,8 @@ def run_batch_ingestion(books_queue: List[Dict[str, Any]]):
 
             file_size_mb = round(pdf_path.stat().st_size / (1024 * 1024), 1)
 
-            # --- 3. RENDER 150 DPI WEBP COVER ---
-            log(f"2. Rendering 150 DPI WebP cover ({file_size_mb} MB PDF)...")
+            # --- 3. RENDER 150 DPI WEBP COVER + 5 PREVIEW PAGES ---
+            log(f"2. Rendering 150 DPI WebP cover & 5 preview pages ({file_size_mb} MB PDF)...")
             doc = pymupdf.open(str(pdf_path))
             if len(doc) == 0:
                 log(f"ERROR: '{title}' has 0 pages. Skipping.")
@@ -579,6 +663,9 @@ def run_batch_ingestion(books_queue: List[Dict[str, Any]]):
                 pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
             img = Image.open(io.BytesIO(pix.tobytes("png"))).convert("RGB")
             img.save(str(cover_path), format="WEBP", quality=80)
+
+            preview_urls, preview_pages = generate_book_previews(doc, book_id)
+            log(f"   Generated {len(preview_urls)} preview WebP pages: {preview_pages}")
             doc.close()
 
             # --- 4. AES-256-GCM ENCRYPTION ---
@@ -626,6 +713,8 @@ def run_batch_ingestion(books_queue: List[Dict[str, Any]]):
                 "totalPages": total_pages,
                 "sizeMb": file_size_mb,
                 "coverUrl": cover_cdn_url,
+                "previewUrls": preview_urls,
+                "previewPages": preview_pages,
                 "download": {
                     "mirrors": [
                         {
@@ -657,13 +746,60 @@ def run_batch_ingestion(books_queue: List[Dict[str, Any]]):
             if bin_path.exists():
                 bin_path.unlink()
 
-            log(f"SUCCESS: Cataloged '{title}' -> {hf_dest_path}")
+            log(f"SUCCESS: Cataloged '{title}' + {len(preview_urls)} previews -> {hf_dest_path}")
 
-        sync_git("feat(vault): batch ingest books to HF & update catalog")
+        sync_git("feat(vault): batch ingest books with 5-page previews & update catalog")
         log("=== BATCH INGESTION COMPLETE! ===")
 
     except Exception as e:
         log(f"CRITICAL ERROR: {str(e)}")
+    finally:
+        is_processing = False
+
+
+def run_backfill_previews(force_all: bool = False):
+    """Background worker that generates 5 WebP previews (first 3 + mid 2) for existing catalog books."""
+    global is_processing
+    is_processing = True
+
+    try:
+        catalog = load_catalog()
+        api = get_hf_api()
+        hf_files = api.list_repo_files(repo_id=HF_REPO_ID, repo_type="dataset")
+        books = catalog.get("books", [])
+
+        targets = [
+            b for b in books
+            if force_all or not b.get("previewUrls")
+        ]
+        log(f"=== Starting 5-Page Preview Backfill ({len(targets)} book(s)) ===")
+
+        updated_count = 0
+        for idx, book in enumerate(targets, start=1):
+            book_id = book["id"]
+            hf_path = find_existing_hf_path(book, hf_files)
+            if not hf_path:
+                log(f"[{idx}/{len(targets)}] SKIP '{book_id}': .bin not found on Hugging Face.")
+                continue
+
+            try:
+                log(f"[{idx}/{len(targets)}] Generating 5 previews for '{book_id}' from {hf_path}...")
+                preview_urls, preview_pages, total_pages = generate_previews_from_hf_bin(hf_path, book_id)
+                book["previewUrls"] = preview_urls
+                book["previewPages"] = preview_pages
+                if total_pages > 0:
+                    book["totalPages"] = total_pages
+                save_catalog(catalog)
+                updated_count += 1
+                log(f"   OK -> pages {preview_pages}")
+            except Exception as err:
+                log(f"   ERROR '{book_id}': {err}")
+
+        if updated_count > 0:
+            sync_git(f"feat(previews): backfill 5-page WebP previews for {updated_count} books")
+        log(f"=== PREVIEW BACKFILL COMPLETE ({updated_count}/{len(targets)} updated) ===")
+    except Exception as e:
+        log(f"CRITICAL BACKFILL ERROR: {str(e)}")
     finally:
         is_processing = False
 
@@ -803,6 +939,52 @@ def api_update_book(book_id: str, req: BookUpdateRequest):
     }
 
 
+@app.post("/api/books/{book_id}/generate-previews")
+def api_generate_book_previews(book_id: str):
+    """Generates or regenerates the 5 WebP preview pages (first 3 + mid 2) for a single catalog book."""
+    catalog = load_catalog()
+    target_book = next((b for b in catalog["books"] if b.get("id") == book_id), None)
+    if not target_book:
+        raise HTTPException(status_code=404, detail="Book not found in catalog.json")
+
+    try:
+        api = get_hf_api()
+        hf_files = api.list_repo_files(repo_id=HF_REPO_ID, repo_type="dataset")
+        hf_path = find_existing_hf_path(target_book, hf_files)
+        if not hf_path:
+            raise HTTPException(status_code=404, detail=f"{book_id}.bin not found in Hugging Face dataset")
+
+        preview_urls, preview_pages, total_pages = generate_previews_from_hf_bin(hf_path, book_id)
+        target_book["previewUrls"] = preview_urls
+        target_book["previewPages"] = preview_pages
+        if total_pages > 0:
+            target_book["totalPages"] = total_pages
+
+        save_catalog(catalog)
+        sync_git(f"feat(previews): generate 5-page WebP previews for {book_id}")
+        return {
+            "status": "success",
+            "book_id": book_id,
+            "previewUrls": preview_urls,
+            "previewPages": preview_pages
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Preview generation failed: {str(e)}")
+
+
+@app.post("/api/previews/backfill")
+def api_backfill_previews(background_tasks: BackgroundTasks, force: bool = Query(False)):
+    """Starts a background job to generate 5-page WebP previews for all books missing them."""
+    global job_logs
+    if is_processing:
+        return JSONResponse({"status": "busy", "message": "A job is already running!"}, status_code=400)
+    job_logs = []
+    background_tasks.add_task(run_backfill_previews, force)
+    return {"status": "started", "force": force}
+
+
 @app.delete("/api/books/{book_id}")
 def api_delete_book(book_id: str, mode: str = "soft"):
     if mode not in ["soft", "purge"]:
@@ -833,6 +1015,10 @@ def api_delete_book(book_id: str, mode: str = "soft"):
     cover_file = COVERS_DIR / f"{book_id}.webp"
     if cover_file.exists():
         cover_file.unlink()
+
+    preview_dir = PREVIEWS_DIR / book_id
+    if preview_dir.exists():
+        shutil.rmtree(preview_dir, ignore_errors=True)
 
     catalog["books"] = [b for b in catalog["books"] if b.get("id") != book_id]
     save_catalog(catalog)
@@ -1137,6 +1323,20 @@ def api_approve_submission(slug: str, req: SubmissionApproveRequest):
             except Exception as e:
                 log(f"Warning: could not save submission cover for {slug}: {e}")
 
+    # Auto-generate 5 preview pages from the quarantined encrypted .bin before moving it
+    preview_urls: List[str] = []
+    preview_pages: List[int] = []
+    resolved_total_pages = max(1, req.totalPages)
+    if VAULT_KEY:
+        try:
+            log(f"Generating 5 preview pages for submission '{slug}'...")
+            preview_urls, preview_pages, detected_pages = generate_previews_from_hf_bin(bin_src, book_id)
+            if detected_pages > 0:
+                resolved_total_pages = detected_pages
+            log(f"Generated {len(preview_urls)} previews for '{book_id}': {preview_pages}")
+        except Exception as prev_err:
+            log(f"Warning: could not auto-generate previews for '{slug}': {prev_err}")
+
     log(f"Approving submission '{slug}': moving {bin_src} -> {dest_hf_path}...")
     operations = [
         CommitOperationCopy(src_path_in_repo=bin_src, path_in_repo=dest_hf_path)
@@ -1172,9 +1372,11 @@ def api_approve_submission(slug: str, req: SubmissionApproveRequest):
         "subject": req.subject.strip(),
         "type": req.type.strip(),
         "tags": tags,
-        "totalPages": max(1, req.totalPages),
+        "totalPages": resolved_total_pages,
         "sizeMb": round(req.sizeMb, 1),
         "coverUrl": cover_cdn_url,
+        "previewUrls": preview_urls,
+        "previewPages": preview_pages,
         "download": {
             "mirrors": [
                 {
