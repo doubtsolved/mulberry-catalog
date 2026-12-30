@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "lastUpdated": 1798007289350,
+  "lastUpdated": 1798645544799,
   "filters": {
     "profs": [
       "1st Prof",
@@ -41,6 +41,64 @@
     ]
   },
   "books": [
+    {
+      "id": "langman_medical_embryology_14th_edition",
+      "title": "Langman Medical Embryology, 14Th Edition",
+      "author": "T.W.Sadler,PhD",
+      "edition": "14th Edition",
+      "prof": "1st Prof",
+      "year": "1st Year",
+      "subject": "Anatomy",
+      "type": "Standard Textbook",
+      "tags": [
+        "14th",
+        "1st prof",
+        "1st year",
+        "anatomy",
+        "embryology",
+        "langman",
+        "phd",
+        "sadler",
+        "standard textbook"
+      ],
+      "totalPages": 429,
+      "sizeMb": 158.1,
+      "coverUrl": "https://cdn.jsdelivr.net/gh/doubtsolved/mulberry-catalog@main/assets/covers/langman_medical_embryology_14th_edition.webp",
+      "previewUrls": [
+        "https://cdn.jsdelivr.net/gh/doubtsolved/mulberry-catalog@main/assets/previews/langman_medical_embryology_14th_edition/p1.webp",
+        "https://cdn.jsdelivr.net/gh/doubtsolved/mulberry-catalog@main/assets/previews/langman_medical_embryology_14th_edition/p2.webp",
+        "https://cdn.jsdelivr.net/gh/doubtsolved/mulberry-catalog@main/assets/previews/langman_medical_embryology_14th_edition/p3.webp",
+        "https://cdn.jsdelivr.net/gh/doubtsolved/mulberry-catalog@main/assets/previews/langman_medical_embryology_14th_edition/p214.webp",
+        "https://cdn.jsdelivr.net/gh/doubtsolved/mulberry-catalog@main/assets/previews/langman_medical_embryology_14th_edition/p215.webp"
+      ],
+      "previewPages": [
+        1,
+        2,
+        3,
+        214,
+        215
+      ],
+      "download": {
+        "mirrors": [
+          {
+            "provider": "mulberry-vault",
+            "repo": "sahabul1064/mulberry-archives",
+            "url": "https://mulberry-vault.sahabulmondal2023.workers.dev/prof1/textbooks/langman_medical_embryology_14th_edition.bin",
+            "isEncrypted": true,
+            "format": "aes-256-gcm"
+          },
+          {
+            "provider": "drive",
+            "url": "https://drive.google.com/uc?export=download&id=18X1xJtDOV9Ora8KIXuiDyKVgQ835iIUH",
+            "isEncrypted": false
+          }
+        ],
+        "telegram": {
+          "deepLink": "https://t.me/MulberryIngestionBot?start=langman_medical_embryology_14th_edition"
+        }
+      },
+      "uploader": "Sahabul"
+    },
     {
       "id": "quest_a_comprehensive_guide_to_ug_anatomysolved_wbuhs_papers",
       "title": "QUEST: A Comprehensive Guide to UG AnatomySolved WBUHS Papers",
